@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daily Challenges | FitQuest</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <style>
+    body {
+      background: linear-gradient(to right, #f8fafc, #e2e8f0);
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+    }
+    .challenge-card {
+      transition: transform 0.2s ease;
+    }
+    .challenge-card:hover {
+      transform: translateY(-2px);
+    }
+    .completed {
+      background-color: #d1fae5;
+      border-color: #10b981;
+    }
+  </style>
+</head>
+<body class="font-sans">
+  <!-- Navbar -->
+  <nav class="bg-white shadow-lg">
+    <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <i class="fas fa-dumbbell text-2xl text-indigo-600"></i>
+        <h1 class="text-2xl font-extrabold text-gray-800">Fit<span class="text-indigo-600">Quest</span></h1>
+      </div>
+      <div class="flex items-center gap-4">
+        <div id="xp-display" class="flex items-center text-sm font-medium text-gray-600">
+          <div class="bg-indigo-500 text-white w-8 h-8 flex items-center justify-center rounded-full mr-2">L3</div>
+          0 XP
+        </div>
+        <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-indigo-500">
+          <a href="index.html">
+            <img src="https://randomuser.me/api/portraits/lego/1.jpg" alt="Avatar" class="w-full h-full object-cover" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="w-64 p-6 bg-white shadow-md">
+      <ul class="space-y-4">
+        <li><a href="dashboard.html" class="flex items-center text-gray-600 hover:text-indigo-600"><i class="fas fa-home mr-3"></i> Dashboard</a></li>
+        <li><a href="#" class="flex items-center text-indigo-600 font-semibold"><i class="fas fa-trophy mr-3"></i> Daily Challenges</a></li>
+        <li><a href="gamifiedWorkout.html" class="flex items-center text-gray-600 hover:text-indigo-600"><i class="fas fa-dumbbell mr-3"></i> Gamified Workouts</a></li>
+        <!-- <li><a href="notifications.html" class="flex items-center text-gray-600 hover:text-indigo-600"><i class="fas fa-bell mr-3"></i> Motivational Notifications</a></li> -->
+        <li><a href="fitnessQuiz.html" class="flex items-center text-gray-600 hover:text-indigo-600"><i class="fas fa-question-circle mr-3"></i> Fitness Quiz</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main -->
+    <main class="flex-1 p-8">
+      <h2 class="text-3xl font-bold text-gray-800 mb-6">Daily Challenges</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="challenge-container"></div>
+
+      <!-- Streak & Badges -->
+      <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="glass p-6 rounded-xl shadow">
+          <h3 class="text-xl font-semibold mb-2">Your Streak</h3>
+          <p>🔥 <span id="streak-count">1</span> day streak</p>
+        </div>
+        <div class="glass p-6 rounded-xl shadow">
+          
+          <h3 class="text-xl font-semibold mb-2">Badges</h3>
+          <ul class="list-disc ml-6 text-green-600 space-y-1" id="badge-list">
+            <div class="flex items-center mt-2">
+              <img src="https://cdn-icons-png.flaticon.com/512/616/616494.png" alt="Badge" class="w-6 h-6 mr-2" />
+              <span class="text-sm font-medium text-blue-600">Unlocked: <strong>"Energizer"</strong> Badge</span>
+            </div>
+            
+            
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const challenges = [
+      { id: 1, text: "10 Pushups" },
+      { id: 2, text: "20 Squats" },
+      { id: 3, text: "1 Minute Plank" },
+      { id: 4, text: "15 Jumping Jacks" },
+      { id: 5, text: "10 Lunges (each leg)" },
+      { id: 6, text: "15-sec Wall Sit" }
+    ];
+
+    const today = new Date().toISOString().slice(0, 10);
+    const storedDate = localStorage.getItem("challengeDate");
+
+    if (storedDate !== today) {
+      localStorage.setItem("completedChallenges", JSON.stringify([]));
+      localStorage.setItem("challengeDate", today);
+    }
+
+    let xp = parseInt(localStorage.getItem("xp")) || 0;
+    let streak = parseInt(localStorage.getItem("streak")) || 0;
+    const completed = JSON.parse(localStorage.getItem("completedChallenges")) || [];
+
+    function updateXP(amount) {
+      xp += amount;
+      $("#xp-display").html(`<div class="bg-indigo-500 text-white w-8 h-8 flex items-center justify-center rounded-full mr-2">L3</div>${xp} XP`);
+      localStorage.setItem("xp", xp);
+    }
+
+    function updateStreak() {
+      $("#streak-count").text(streak);
+      if (streak >= 3) $("#badge-list").html("<li>🥉 3-Day Streak Badge</li>");
+      if (streak >= 7) $("#badge-list").append("<li>🥇 7-Day Warrior Badge</li>");
+    }
+
+    $(document).ready(function () {
+      updateXP(0);
+      updateStreak();
+
+      challenges.forEach(ch => {
+        const isDone = completed.includes(ch.id);
+        const card = $(`
+          <div class="challenge-card border p-5 rounded-xl shadow glass ${isDone ? 'completed border-green-500' : ''}">
+            <p class="font-semibold text-lg mb-3">${ch.text}</p>
+            <button class="complete-btn bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700" ${isDone ? 'disabled' : ''}>${isDone ? 'Completed' : 'Mark as Done'}</button>
+          </div>
+        `);
+          
+        card.find(".complete-btn").click(function () {
+          completed.push(ch.id);
+          localStorage.setItem("completedChallenges", JSON.stringify(completed));
+          updateXP(10);
+          $(this).prop("disabled", true).text("Completed");
+          card.addClass("completed border-green-500");
+
+          if (completed.length === challenges.length) {
+            streak += 1;
+            localStorage.setItem("streak", streak);
+            updateStreak();
+          }
+        });
+
+        $("#challenge-container").append(card);
+      });
+    });
+    
+  </script>
+  <script>
+    function navigateTo(page) {
+      window.location.href = page;
+    }
+  
+    function startWorkout() {
+      // Simulate XP increase and level-up
+      const currentXP = 250;
+      const earnedXP = 50;
+      const totalXP = currentXP + earnedXP;
+      const newLevel = 4;
+  
+      // You could update the XP/level display dynamically if you want
+      alert("🏆 Challenge Complete!\n\n✨ You've earned 50 XP!\n🎯 You've reached Level " + newLevel + "!\n🏅 You've unlocked the 'Energizer' badge!");
+      
+      // Optionally, you could also show a custom modal or toast
+    }
+  </script>
+  
+</body>
+</html>
